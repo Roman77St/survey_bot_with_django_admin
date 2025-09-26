@@ -3,11 +3,12 @@
 from django.contrib import admin
 from django.contrib.auth.models import User
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from .models import BotSettings, TelegramProfile
+from .models import BotSettings, TelegramProfile, Question, Choice, Answer
 
 @admin.register(BotSettings)
 class BotSettingsAdmin(admin.ModelAdmin):
-    list_display = ['bot_token', 'is_active']
+    list_display = ['name', 'is_active', 'bot_token', 'description']
+    list_editable = ['is_active']
 
 # Создание Inline-формы для профиля Telegram
 class TelegramProfileInline(admin.StackedInline):
@@ -35,3 +36,31 @@ class UserAdmin(BaseUserAdmin):
 # Перерегистрация модели User
 admin.site.unregister(User) # Сначала удаляем стандартную регистрацию
 admin.site.register(User, UserAdmin) # Регистрируем наш расширенный класс
+
+
+# Inline-форма для вариантов ответа
+class ChoiceInline(admin.TabularInline):
+    model = Choice
+    extra = 0  # Количество пустых форм
+
+# Настройки для админки вопросов
+@admin.register(Question)
+class QuestionAdmin(admin.ModelAdmin):
+    list_display = ('number', 'question_text', 'question_type')
+    list_filter = ('question_type',)
+    search_fields = ('question_text',)
+    inlines = [ChoiceInline]
+
+# Настройки для админки ответов
+@admin.register(Answer)
+class AnswerAdmin(admin.ModelAdmin):
+    list_display = ('user', 'question', 'display_answer', 'created_at')
+    list_filter = ('question',)
+    search_fields = ('answer_text',)
+
+    def display_answer(self, obj):
+        # Отображает текст или вариант ответа в зависимости от типа
+        if obj.choice:
+            return obj.choice.choice_text
+        return obj.answer_text
+    display_answer.short_description = 'Ответ'

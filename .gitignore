@@ -1,0 +1,9 @@
+bot_project/.env
+task.txt
+bot_project/db.sqlite3
+*.pyc
+venv/
+__pycache__
+migrations/
+test_handler.py
+
