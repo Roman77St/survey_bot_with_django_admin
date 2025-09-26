@@ -40,7 +40,7 @@ class TelegramProfile(models.Model):
                                 help_text="Установить админом бота")
 
     def __str__(self):
-        return f"@{self.telegram_username} - Профиль для {self.user.username}"
+        return f"@{self.telegram_username}"
 
     class Meta:
         verbose_name = "Профиль Telegram"

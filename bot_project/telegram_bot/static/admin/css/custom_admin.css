@@ -1,0 +1,92 @@
+/* telegram_bot/static/admin/css/custom_admin.css */
+
+/* Это правило нацелено на конкретный столбец в таблице ответов */
+#changelist-form #result_list th.column-display_answer,
+#changelist-form #result_list td.field-display_answer {
+    width: 30% !important; /* Увеличьте это значение по необходимости */
+    white-space: normal; /* Разрешаем перенос текста на новую строку */
+}
+
+#changelist-form #result_list th.column-question,
+#changelist-form #result_list td.field-question {
+    width: 30% !important; /* Увеличьте это значение по необходимости */
+    white-space: normal; /* Разрешаем перенос текста на новую строку */
+}
+
+/* telegram_bot/static/admin/css/custom_admin.css */
+
+/* Базовый цвет фона страницы */
+body {
+    background-color: #e6e3e0; /* Светло-серый фон */
+}
+
+/* Изменение фона и цвета текста заголовка */
+#header {
+    background-color: #3a361e; /* Синий фон */
+    color: white; /* Белый текст */
+}
+
+/* Изменение цвета ссылок в меню */
+#header a {
+    color: white;
+}
+
+/* Цвет фона и текста на главной странице админки */
+#content-main h1 {
+    color: #333;
+}
+
+/* Изменение цвета фона и текста кнопок */
+.button, input[type=submit] {
+    background-color: #28a745; /* Зеленый цвет */
+    color: white;
+    border: none;
+    border-radius: 4px;
+    padding: 8px 16px;
+}
+
+/* Изменение цвета текста заголовков таблиц */
+h2 {
+    color: #495057;
+}
+
+/* Изменение фона строк в таблицах */
+.row1 {
+    background-color: #f8f9fa; /* Светло-светло-серый */
+}
+.row2 {
+    background-color: #ffffff; /* Белый */
+}
+
+div.breadcrumbs {
+    background: #5c5648;
+}
+
+.module caption {
+    background: #5c5648;
+}
+
+.module h2 {
+    background: #5c5648;
+}
+
+a:visited {
+    color: #423c3c;
+}
+
+a {
+    color: #695e5e;
+}
+
+a:link  {
+    color: #776b6b;
+}
+
+
+.theme-toggle svg.theme-icon-when-light {
+    color: #302d26;
+}
+
+#changelist-filter li.selected a {
+    color: #181616;
+}

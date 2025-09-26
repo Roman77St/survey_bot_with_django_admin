@@ -1,5 +1,3 @@
-
-
 from django.contrib import admin
 from django.contrib.auth.models import User
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
@@ -47,16 +45,14 @@ class ChoiceInline(admin.TabularInline):
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
     list_display = ('number', 'question_text', 'question_type')
-    list_filter = ('question_type',)
     search_fields = ('question_text',)
     inlines = [ChoiceInline]
 
 # Настройки для админки ответов
 @admin.register(Answer)
 class AnswerAdmin(admin.ModelAdmin):
+    list_filter = ['user__telegram_username']
     list_display = ('user', 'question', 'display_answer', 'created_at')
-    list_filter = ('question',)
-    search_fields = ('answer_text',)
 
     def display_answer(self, obj):
         # Отображает текст или вариант ответа в зависимости от типа
