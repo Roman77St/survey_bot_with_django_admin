@@ -9,27 +9,35 @@ from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
 from django.contrib.auth.models import User
 
 
-from telegram_bot.models import Question, Choice, Answer, TelegramProfile
+from telegram_bot.models import BotSettings, Question, Choice, Answer, TelegramProfile
 from telegram_bot.bot.utils import get_or_create_user
 
 router = Router()
 
 # --- Вспомогательные функции (sync_to_async для ORM) ---
-@sync_to_async
-def get_first_question():
-    return Question.objects.order_by('number').first()
 
 @sync_to_async
-def get_next_question(current_number):
+def get_active_survey_id():
+    """Получает ID активного опроса из настроек бота."""
+    active_settings = BotSettings.objects.get(is_active=True)
+    return active_settings.active_survey.id
+
+
+@sync_to_async
+def get_first_question(survey_id):
+    return Question.objects.filter(survey_id=survey_id).order_by('number').first()
+
+@sync_to_async
+def get_next_question(survey_id, current_number):
     try:
-        return Question.objects.get(number=current_number + 1)
+        return Question.objects.get(survey__id=survey_id, number=current_number + 1)
     except Question.DoesNotExist:
         return None
 
 @sync_to_async
-def get_question_by_number(number):
+def get_question_by_number(survey_id, number):
     try:
-        return Question.objects.get(number=number)
+        return Question.objects.get(survey__id=survey_id, number=number)
     except Question.DoesNotExist:
         return None
 
@@ -72,7 +80,12 @@ async def start_command(message: types.Message, user_django: User, state: FSMCon
 @router.message(Command("start_survey"))
 async def start_survey_command(message: types.Message, user_django: User, state: FSMContext):
 
-    first_question = await get_first_question()
+    survey_id = await get_active_survey_id()
+
+    # Сохраняем ID опроса в FSM контексте
+    await state.update_data(survey_id=survey_id)
+
+    first_question = await get_first_question(survey_id)
     if not first_question:
         await message.answer("Извините, опрос пока не доступен.")
         await state.clear()
@@ -118,8 +131,8 @@ async def process_any_answer(message: types.Message, user_django: User, state: F
 
     if not current_question_number:
         return await message.answer("Извините, произошла ошибка. Пожалуйста, начните опрос заново: /start_survey")
-
-    question = await get_question_by_number(current_question_number)
+    survey_id = (await state.get_data())['survey_id']
+    question = await get_question_by_number(survey_id, current_question_number)
 
     if question.question_type == 'scale':
         try:
@@ -144,8 +157,8 @@ async def process_callback_answer(callback_query: types.CallbackQuery, user_djan
 
     user_data = await state.get_data()
     current_question_number = user_data.get("current_question_number")
-
-    question = await get_question_by_number(current_question_number)
+    survey_id = (await state.get_data())['survey_id']
+    question = await get_question_by_number(survey_id, current_question_number)
     if not question or question.question_type != 'choice':
         return await callback_query.message.answer("Извините, это не вопрос с выбором.")
 
@@ -163,7 +176,8 @@ async def process_callback_answer(callback_query: types.CallbackQuery, user_djan
 
 async def continue_survey(message: types.Message, user_django: User, state: FSMContext, current_number: int):
     """Общая логика для перехода к следующему вопросу или завершения опроса."""
-    next_question = await get_next_question(current_number)
+    survey_id = (await state.get_data())['survey_id']
+    next_question = await get_next_question(survey_id, current_number)
 
     if next_question:
         await state.update_data(current_question_number=next_question.number)
@@ -178,7 +192,5 @@ async def save_answer(user_django: User, question: Question, answer_text=None, c
     user_profile = await sync_to_async(TelegramProfile.objects.get)(user=user_django)
     await save_answer_sync(user_profile, question, answer_text, choice)
 
-# router.message.register(start_command, types.Command("start"))
-# router.message.register(start_survey_command, types.Command("start_survey"))
 router.message.register(process_any_answer, SurveyStates.waiting_for_answer)
 router.callback_query.register(process_callback_answer, F.data.startswith("choice_"))

@@ -1,11 +1,11 @@
 from django.contrib import admin
 from django.contrib.auth.models import User
 from django.contrib.auth.admin import UserAdmin as BaseUserAdmin
-from .models import BotSettings, TelegramProfile, Question, Choice, Answer
+from .models import BotSettings, Survey, TelegramProfile, Question, Choice, Answer
 
 @admin.register(BotSettings)
 class BotSettingsAdmin(admin.ModelAdmin):
-    list_display = ['name', 'is_active', 'bot_token', 'description']
+    list_display = ['name', 'is_active', 'description', 'active_survey', 'bot_token']
     list_editable = ['is_active']
 
 # Создание Inline-формы для профиля Telegram
@@ -44,15 +44,17 @@ class ChoiceInline(admin.TabularInline):
 # Настройки для админки вопросов
 @admin.register(Question)
 class QuestionAdmin(admin.ModelAdmin):
-    list_display = ('number', 'question_text', 'question_type')
-    search_fields = ('question_text',)
+    list_display = ('number', 'question_text', 'question_type', 'survey')
+    search_fields = ('question_text', 'survey')
     inlines = [ChoiceInline]
+    list_filter = ['survey']
 
 # Настройки для админки ответов
 @admin.register(Answer)
 class AnswerAdmin(admin.ModelAdmin):
-    list_filter = ['user__telegram_username']
-    list_display = ('user', 'question', 'display_answer', 'created_at')
+    list_filter = ['user__telegram_username', 'question__survey__name']
+    list_display = ('user', 'question', 'display_answer', 'created_at', 'question__survey__name')
+    ordering = ['user', 'question']
 
     def display_answer(self, obj):
         # Отображает текст или вариант ответа в зависимости от типа
@@ -60,3 +62,8 @@ class AnswerAdmin(admin.ModelAdmin):
             return obj.choice.choice_text
         return obj.answer_text
     display_answer.short_description = 'Ответ'
+
+@admin.register(Survey)
+class SurveyAdmin(admin.ModelAdmin):
+    list_display = ('name', 'description')
+    actions = ['make_active_survey']
