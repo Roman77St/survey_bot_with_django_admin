@@ -8,7 +8,7 @@ from aiogram.enums import ParseMode
 
 from telegram_bot.bot.middleware import DjangoUserMiddleware
 from telegram_bot.models import BotSettings
-from .handlers import survey_handler
+from .handlers import survey_handler, admin_handlers
 
 logging.basicConfig(level=logging.INFO)
 
@@ -39,7 +39,7 @@ def runbot():
 
     dp.update.middleware.register(DjangoUserMiddleware())
 
-    dp.include_routers(survey_handler.router)
+    dp.include_routers(survey_handler.router, admin_handlers.router)
 
     async def main():
         print(f'🚀 Запуск бота с токеном: {BOT_TOKEN[:5]}...')

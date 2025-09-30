@@ -17,10 +17,10 @@ router = Router()
 # --- Вспомогательные функции (sync_to_async для ORM) ---
 
 @sync_to_async
-def get_active_survey_id():
+def get_active_survey():
     """Получает ID активного опроса из настроек бота."""
     active_settings = BotSettings.objects.get(is_active=True)
-    return active_settings.active_survey.id
+    return active_settings.active_survey
 
 
 @sync_to_async
@@ -74,13 +74,15 @@ async def start_command(message: types.Message, user_django: User, state: FSMCon
         first_name=message.from_user.first_name,
         last_name=message.from_user.last_name
     )
+    survey = await get_active_survey()
 
-    await message.reply("Привет! Это опрос об адаптации. Чтобы начать, введите /start_survey")
+    await message.answer(f"Добрый день! {survey.description} Чтобы начать, введите /start_survey")
 
 @router.message(Command("start_survey"))
 async def start_survey_command(message: types.Message, user_django: User, state: FSMContext):
 
-    survey_id = await get_active_survey_id()
+    survey = await get_active_survey()
+    survey_id = survey.id
 
     # Сохраняем ID опроса в FSM контексте
     await state.update_data(survey_id=survey_id)
